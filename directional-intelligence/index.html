@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BTE 2.0 — Directional Intelligence R1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b25;color:#eff6fc;font:16px/1.5 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:24px}h1{font-size:clamp(25px,5vw,36px);line-height:1.1;margin:8px 0 16px}.eyebrow{color:#8ed5ff;letter-spacing:.13em;font-size:12px;font-weight:700}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}label{display:grid;gap:6px;color:#d4e5f1}select{font:inherit;background:#203547;color:#fff;border:1px solid #6b8190;padding:10px;border-radius:6px;min-width:0}svg{display:block;width:100%;height:auto;background:#16445a;border-radius:10px}#summary{font-size:20px;font-weight:700;margin:14px 0 4px}#warning{color:#ffd18b;font-weight:600}small{color:#b4c6d3}section{border-top:1px solid #526574;margin-top:20px;padding-top:16px}dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}dt{color:#b4c6d3}dd{margin:0} @media(max-width:440px){main{padding:14px}.controls{grid-template-columns:1fr}}
+</style>
+<main><div class="eyebrow">BTE 2.0 / ENGINE PREVIEW</div><h1>Wind relative to the beach</h1><p>Choose a beach and a wind bearing. Sea above, beach below; left and right are viewed from land facing the sea.</p>
+<div class="controls"><label>Beach<select id="beach"></select></label><label>Wind from<select id="wind"></select></label></div>
+<svg viewBox="0 0 360 270" role="img" aria-labelledby="maptitle mapdesc"><title id="maptitle">Shore-relative wind diagram</title><desc id="mapdesc">Wind airflow relative to the selected beach.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 Z" fill="#7dd3fc"/></marker></defs>
+<rect width="360" height="270" fill="#16445a"/><path d="M0 178 H360 V270 H0Z" fill="#b9ac86"/><path d="M0 178 H360" stroke="#f4e3b2" stroke-width="2"/>
+<text x="15" y="24" fill="#e1f3fc" font-size="12">SEA</text><text x="15" y="254" fill="#302b21" font-size="12">LAND</text>
+<path d="M180 20 V254" stroke="#e0e9eb" stroke-width="1.5" stroke-dasharray="4 5" opacity=".8"/>
+<text x="188" y="35" fill="#e1f3fc" font-size="11">Onshore axis</text>
+<line id="windArrow" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+<circle id="origin" r="4" fill="#e6f5ff"/><text id="beachLabel" x="180" y="254" text-anchor="middle" fill="#302b21" font-size="12" font-weight="700"/>
+</svg><div id="summary" aria-live="polite"></div><div id="warning"></div><dl><dt>Wind from</dt><dd id="from"></dd><dt>Airflow towards</dt><dd id="to"></dd><dt>Onshore reference</dt><dd id="reference"></dd></dl>
+<section><strong>Riding and landing intelligence</strong><p>Approach, carve, boost, airborne displacement and landing board heading are independent inputs. No recorded or validated predicted headings are available in this preview.</p><small>Owner-approved working geometry. Not a surveyed map, navigation aid, safety assessment or live weather feed. No production integration.</small></section>
+<p><small id="qa">Engine test status: not yet run.</small></p></main>
+<script type="module">
+import {BEACHES,windAtBeach,shoreVector,selfTest} from './geometry.mjs';
+const $=id=>document.getElementById(id);
+const names=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+for(const [id,b] of Object.entries(BEACHES)) $('beach').add(new Option(b.name,id));
+names.forEach((name,i)=>$('wind').add(new Option(name+' · '+i*22.5+'°',String(i*22.5))));
+$('beach').value='troon';$('wind').value='225';
+function render(){
+ const w=windAtBeach($('beach').value,Number($('wind').value)),v=shoreVector(w.beachId,w.flowTo);
+ const cx=180,cy=137,len=89,dx=v.x*len,dy=v.y*len;
+ const line=$('windArrow');for(const [k,val] of Object.entries({x1:cx-dx,y1:cy-dy,x2:cx+dx,y2:cy+dy}))line.setAttribute(k,val);
+ $('origin').setAttribute('cx',cx-dx);$('origin').setAttribute('cy',cy-dy);
+ $('beachLabel').textContent=BEACHES[w.beachId].name;
+ $('summary').textContent=w.sector+(w.side?' from '+w.side:'')+' · '+Math.abs(w.offset)+'° from onshore';
+ $('warning').textContent=w.offshoreComponent?'Offshore wind component — do not infer safe riding from this diagram.':'No offshore component in this idealised geometry; this does not establish safe conditions.';
+ $('from').textContent=w.windFrom+'°';$('to').textContent=w.flowTo+'°';$('reference').textContent=w.onshoreFrom+'°';
+ $('mapdesc').textContent=BEACHES[w.beachId].name+': wind from '+w.windFrom+' degrees, airflow towards '+w.flowTo+' degrees, '+w.sector+(w.side?' from '+w.side:'')+'.';
+}
+try{$('qa').textContent='Engine self-tests passed: '+selfTest();render();$('beach').addEventListener('change',render);$('wind').addEventListener('change',render);}catch(e){$('qa').textContent='Engine validation failed: '+e.message;$('beach').disabled=true;$('wind').disabled=true;}
+</script></html>
