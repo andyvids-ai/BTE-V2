@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BTE | Flight planning R2</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1521;color:#eaf1f7;font:15px/1.5 system-ui,sans-serif}main{max-width:1320px;margin:auto;padding:28px}h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;margin:4px 0 8px;line-height:1.05}.eyebrow{font-size:11px;letter-spacing:.18em;color:#7dd3fc;font-weight:800}.muted{color:#a9bfce}.shell{display:grid;grid-template-columns: minmax(0,1fr) 300px;gap:14px}.mapbox,.panel{border:1px solid #354656;border-radius:12px;overflow:hidden;background:#142332}.panel{padding:18px}.controls{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}label{display:grid;gap:5px;font-size:12px;color:#b8cbd8;flex:1;min-width:140px}select,input{font:inherit;color:#f5f9fc;background:#142332;border:1px solid #486071;border-radius:7px;padding:10px;min-width:0}button{font:inherit;color:white;background:#20384a;border:1px solid #486071;border-radius:6px;padding:8px 12px;cursor:pointer}#map{height:clamp(360px,60vh,650px);background:#263e51;position:relative}#overlay{position:absolute;inset:0;width:100%;height:100%;z-index:500;pointer-events:none}.leaflet-tile-pane{filter:brightness(.72) saturate(.72)}.leaflet-container{font-family:inherit}.leaflet-control-attribution{font-size:10px}.top{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}.chip{font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:#263f50;padding:4px 8px;border-radius:4px}.num{font-size:40px;font-weight:750;line-height:1.1;letter-spacing:-.045em}.sub{font-size:12px;color:#aec4d2}hr{border:0;border-top:1px solid #354656;margin:18px 0}.legend{display:grid;gap:9px;font-size:13px}.swatch{display:inline-block;width:25px;border-top:3px solid;margin-right:8px;vertical-align:middle}.warning{color:#ffda99;font-size:13px}#status{padding:10px 16px;font-size:12px;color:#ffda99}#status:empty{display:none}.foot{font-size:12px;color:#a9bfce;margin-top:12px}#overlay text{font:700 12px system-ui;paint-order:stroke;stroke:#102332;stroke-width:4px;stroke-linejoin:round}.anchor{color:#ffe09b}@media(max-width:850px){.shell{grid-template-columns:1fr}main{padding:14px}.panel{padding:14px}}
+</style></head>
+<body><main><div class="eyebrow">BEYOND THE EDGE / BIG AIR INTELLIGENCE</div><h1>Flight planning</h1><div class="muted">Goofy · right foot leading · directional preview</div>
+<div class="controls"><label>Beach<select id="beach"><option value="barassie">Barassie</option><option value="troon" selected>Troon South Beach</option><option value="ardeer">Ardeer</option></select></label><label>Wind from (manual test)<select id="wind"></select></label><label>Selected hour (UTC, demo only)<input id="hour" type="datetime-local"></label></div>
+<div class="shell"><div class="mapbox"><div class="top"><strong id="mapname">Troon South Beach</strong><span class="chip">North up · demo</span></div><div id="map"><svg id="overlay" aria-label="Illustrative direction vectors, not a measured track"></svg></div><div id="status" role="status">Loading map library…</div><div class="top"><span class="sub">Click a point on the map to move the illustrative vector origin. No water or hazard validation.</span><button id="reset">Reset view</button></div></div>
+<aside class="panel"><div class="eyebrow">SELECTED CONDITIONS</div><p class="num" id="bearing">—</p><div id="classification"></div><p class="sub" id="provenance">Manual scenario · no captured weather</p><hr><div class="legend"><span><i class="swatch" style="border-color:#7dd3fc"></i>Airflow</span><span><i class="swatch" style="border-color:#6ee7a4"></i>Preferred approach / carve reference</span><span><i class="swatch" style="border-color:#facc74"></i>Initial take-off direction</span><span><i class="swatch" style="border-color:#d8b4fe;border-top-style:dashed"></i>Downwind drift reference</span></div><hr><div class="eyebrow">LANDING</div><p>Actual landing position and board heading: <strong>not known</strong>.</p><div class="warning" id="warning"></div><hr><div class="sub">No jump trajectory, riding clearance or safety prediction. Direction glyphs are not scaled distances. Beach centres are approximate. Satellite provider and live weather connection pending.</div></aside></div>
+<div class="foot">Map: © OpenStreetMap contributors. Beach reference classifications supplied by rider; NW* and NNW* at Ardeer are provisional. North-up bearings use the actual compass direction, not nominal shore-relative category angles.</div></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script>
+"use strict";
+const beaches={barassie:{name:"Barassie",center:[55.556111,-4.658333],winds:["S","SW","W","NW","N"]},troon:{name:"Troon South Beach",center:[55.53797,-4.65846],winds:["S","SW","W","NW","N"]},ardeer:{name:"Ardeer",center:[55.6209,-4.73277],winds:["SE","S","WSW","NW","NNW"]}};
+const sectors=["Cross-shore from left","Cross-onshore from left","Direct onshore","Cross-onshore from right","Cross-shore from right"],compass=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+const $=id=>document.getElementById(id);
+function vectors(from){const r=(from+180)*Math.PI/180, f={x:Math.sin(r),y:-Math.cos(r)},t={x:-f.y,y:f.x},c={x:t.x*Math.cos(Math.PI/6)-f.x*.5,y:t.y*Math.cos(Math.PI/6)-f.y*.5};return {f,t,c};}
+let map=null,anchor=null;
+function choose(){const b=beaches[$("beach").value];$("wind").replaceChildren(...b.winds.map(w=>new Option(w+($("beach").value==="ardeer"&&["NW","NNW"].includes(w)?"*":""),w)));$("wind").selectedIndex=1;$("mapname").textContent=b.name;anchor=null;if(map)map.setView(b.center,14);render();}
+function render(){
+ const b=beaches[$("beach").value],w=$("wind").value,from=compass.indexOf(w)*22.5,i=b.winds.indexOf(w);if(i<0)return;
+ $("bearing").textContent=w+" · "+from+"°";$("classification").textContent=sectors[i];$("warning").textContent=(i===0||i===4?"Cross-shore classification. ":"")+($("beach").value==="ardeer"&&i>=3?"Provisional direction classification. ":"")+"Check actual water space, obstacles and conditions independently.";
+ const svg=$("overlay"),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;svg.setAttribute("viewBox","0 0 "+W+" "+H);
+ const {f,t,c}=vectors(from),n=map&&anchor?map.latLngToContainerPoint(anchor):{x:W*.5,y:H*.52};
+ const k=Math.min(W,H)/5.5;
+ const el=(tag,attrs,text)=>{const a=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [key,val] of Object.entries(attrs))a.setAttribute(key,val);if(text)a.textContent=text;svg.append(a);return a;};
+ svg.replaceChildren();
+ function arrow(x,y,v,l,col,dash,wide=3){const X=x+v.x*l,Y=y+v.y*l;el("line",{x1:x,y1:y,x2:X,y2:Y,stroke:col,"stroke-width":wide,"stroke-linecap":"round",...(dash?{"stroke-dasharray":"7 6"}:{})});const a=10,b=5;el("path",{d:"M "+(X-v.x*a-v.y*b)+" "+(Y-v.y*a+v.x*b)+" L "+X+" "+Y+" L "+(X-v.x*a+v.y*b)+" "+(Y-v.y*a-v.x*b),fill:"none",stroke:col,"stroke-width":wide,"stroke-linejoin":"round"});}
+ // Sparse compass-true airflow arrows. Deliberately not a simulated spatial wind field.
+ for(let x=45;x<W-20;x+=120)for(let y=55;y<H-35;y+=115)arrow(x-f.x*15,y-f.y*15,f,30,"#7dd3fc",false,1.8);
+ const bx=n.x,by=n.y,q={x:bx-c.x*k*.6,y:by-c.y*k*.6},s={x:q.x-t.x*k*1.1,y:q.y-t.y*k*1.1};
+ if(Math.min(bx,by)<k||bx>W-k||by>H-k)return;
+ arrow(s.x,s.y,t,k*1.1,"#6ee7a4",false,4);arrow(q.x,q.y,c,k*.6,"#6ee7a4",false,4);
+ el("circle",{cx:bx,cy:by,r:6,fill:"#facc74",stroke:"#122334","stroke-width":2});
+ arrow(bx,by,c,k*.58,"#facc74",true,3);arrow(bx,by,f,k*1.05,"#d8b4fe",true,3);
+ el("text",{x:bx+11,y:by-12,fill:"#facc74"},"BOOST REFERENCE");
+ el("text",{x:s.x,y:s.y-11,fill:"#6ee7a4","text-anchor":"middle"},"GOOFY / R FOOT");
+ el("text",{x:W-28,y:25,fill:"#fff","text-anchor":"middle"},"N ↑");
+}
+$("beach").addEventListener("change",choose);$("wind").addEventListener("change",render);$("reset").addEventListener("click",()=>{anchor=null;if(map)map.setView(beaches[$("beach").value].center,14);render();});
+$("hour").addEventListener("change",()=>{$("provenance").textContent="Manual scenario · "+($("hour").value?$("hour").value+" UTC":"no timestamp")+" · no captured weather";});
+choose();
+if(window.L){map=L.map("map",{zoomControl:true,attributionControl:true}).setView(beaches.troon.center,14);const tile=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});tile.on("tileerror",()=>{$("status").textContent="Basemap tile unavailable. Do not treat blank areas as water.";});tile.on("tileload",()=>{if(!$("status").textContent.includes("unavailable"))$("status").textContent="";});tile.addTo(map);map.on("move zoom resize",render);map.on("click",e=>{anchor=e.latlng;render();});$("status").textContent="";}else{$("status").textContent="Map library unavailable; geographical preview disabled.";}
+window.addEventListener("resize",render);render();
+</script></body></html>
