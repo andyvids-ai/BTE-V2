@@ -1,0 +1,136 @@
+{
+  "version": "1.0.0",
+  "locale": "en-GB",
+  "scope": "BTE 2.0 rider-facing copy",
+  "status": "candidate-not-wired-to-pages",
+  "principles": [
+    "Write like an experienced kitesurfer speaking to another rider: direct, precise, enthusiastic when the evidence warrants it.",
+    "Keep familiar navigation and technical metric names. Use rider questions for headings and explain the practical meaning underneath.",
+    "Explain what happened, why it matters and what to work on next; distinguish measured facts, estimates and coaching hypotheses.",
+    "Never invent a reading, imply a safe launch from a forecast, or promise a jump height. Rider ability and local conditions matter.",
+    "Avoid forced slang, corporate jargon, filler, generic motivational copy and repeated headings.",
+    "Keep units, timestamps, sources, uncertainty, accessibility labels, safety notices and SEO metadata accurate."
+  ],
+  "pages": {
+    "home": {
+      "nav": "Home",
+      "heading": "Chase your next metre",
+      "intro": "Find the right beach, pick your setup, get out on the water and learn from every session.",
+      "cta": "Find my next session"
+    },
+    "rider": {
+      "nav": "Rider profile",
+      "heading": "How do you ride?",
+      "intro": "Your weight, stance, experience and kit help us make the advice relevant to you.",
+      "cta": "Save my setup"
+    },
+    "locations": {
+      "nav": "Spots",
+      "heading": "Where's it blowing?",
+      "intro": "Find a beach that works with the wind, tide and the way you ride.",
+      "cta": "Explore the spot"
+    },
+    "conditions": {
+      "nav": "Wind & tide",
+      "heading": "What's the shout?",
+      "intro": "See where the wind is building, how gusty it looks and when it might be worth heading down.",
+      "wind": "What's it blowing?",
+      "gusts": "How gusty is it?",
+      "tide": "Where's the tide?",
+      "sea": "What's the water doing?",
+      "window": "When's it on?",
+      "cta": "Check the riding window"
+    },
+    "session": {
+      "nav": "Session planner",
+      "heading": "Where are we riding?",
+      "intro": "Pick your spot, check the wind angle and work out when to head down.",
+      "cta": "Plan my session"
+    },
+    "equipment": {
+      "nav": "Equipment",
+      "heading": "What are we rigging?",
+      "intro": "Match your kite and board to the conditions, your riding style and what you want from the session.",
+      "cta": "Check my setup"
+    },
+    "review": {
+      "nav": "Session review",
+      "heading": "How did that session go?",
+      "intro": "Find your biggest boost, see what was working and work out what to change next time.",
+      "cta": "Review my jumps",
+      "height": "Biggest boost",
+      "airtime": "Longest hangtime",
+      "speed": "Take-off speed",
+      "distance": "Jump distance",
+      "landing": "Landing impact"
+    },
+    "lab": {
+      "nav": "Big Air Lab",
+      "heading": "What’s holding back the next metre?",
+      "intro": "Break down your approach, edge, pop, flight and landing. Find the part of the jump that needs work.",
+      "cta": "Find my next focus",
+      "pop": "How sharp is your pop?",
+      "edge": "Are you holding your edge?",
+      "flight": "Are you making the most of the lift?",
+      "landing": "How clean are your landings?"
+    },
+    "compare": {
+      "nav": "Compare sessions",
+      "heading": "What made the difference?",
+      "intro": "Put two sessions side by side. See what changed in the conditions, kit and technique before drawing conclusions.",
+      "cta": "Compare my sessions"
+    },
+    "progression": {
+      "nav": "Progression",
+      "heading": "Am I getting closer to my next PB?",
+      "intro": "Track your best boosts, consistency and technique over time. A bigger number is only part of the story.",
+      "cta": "See my progression"
+    },
+    "academy": {
+      "nav": "Academy",
+      "heading": "Make the next session count",
+      "intro": "Take one clear technique focus onto the water. Know what to practise and how to tell if it is working.",
+      "cta": "Find a drill"
+    },
+    "trips": {
+      "nav": "Trips",
+      "heading": "Where's the next kite trip?",
+      "intro": "Find riding spots, check the usual wind patterns and plan your time on and off the water.",
+      "cta": "Explore destinations"
+    },
+    "audience": {
+      "nav": "Visitors",
+      "heading": "Who's checking out BTE?",
+      "intro": "See what brings riders to BTE, which pages draw attention and where visitors are coming from.",
+      "cta": "Explore the audience"
+    },
+    "gallery": {
+      "nav": "Gallery",
+      "heading": "Life on the water",
+      "intro": "The sessions, the beaches and the moments that make it worth rigging up.",
+      "cta": "Explore the gallery"
+    }
+  },
+  "states": {
+    "noSession": "No session recorded yet. Import a ride to see how it went.",
+    "missingMetric": "Not recorded for this session.",
+    "provisionalMetric": "Estimated value — not an independently verified measurement.",
+    "weatherMissing": "No reliable reading available for this spot.",
+    "forecastOnly": "Forecast, not a live beach reading.",
+    "weatherWindow": "Worth a closer look — check local conditions before rigging.",
+    "highGusts": "Gusts are building — reassess the conditions and your setup.",
+    "unsuitableWind": "Wind angle falls outside the current planning criteria.",
+    "improvement": "Heading in the right direction — check the trend across comparable sessions.",
+    "decline": "This metric has dropped — compare conditions and technique before changing your setup.",
+    "noCoachingEvidence": "Not enough recorded evidence to identify a technique issue.",
+    "audienceUnmeasured": "Human visitor count is not available yet. Requests and bot traffic are not riders."
+  },
+  "acceptance": [
+    "Review every rendered route, including empty, stale, loading and error states.",
+    "Check that every dynamic value and metric retains its units, definition and provenance.",
+    "Check that no new copy implies unverified safety, equipment suitability, causal diagnosis or guaranteed performance.",
+    "Check all links, controls, route names, metadata and accessibility labels.",
+    "Compare desktop and mobile renders with the baseline; no layout regressions, clipped text or lost functionality.",
+    "Do not deploy or merge until actual templates have been integrated and tested."
+  ]
+}
