@@ -11,3 +11,5 @@ test('canonical offset UTC timestamp accepted',()=>{const f=fixture();f.data.hou
 test('bad gust and direction not fabricated',()=>{const f=fixture();f.data.hourly[0].gustKt=5;f.data.hourly[0].directionDeg=360;const r=parseClassicForecast(f,'barassie').rows[0];assert.equal(r.gust,null);assert.equal(r.from,null);});
 test('freshness alone cannot enable recommendations',()=>{const f=fixture();f.live=true;f.freshnessVerified=true;assert.equal(parseClassicForecast(f,'barassie').recommendationsEnabled,false);});
 test('read only public request, no credentials',async()=>{const a=await fetchClassicForecast('barassie',{fetcher:async(u,o)=>{assert.equal(u.searchParams.get('action'),'forecast');assert.equal(u.searchParams.get('spot'),'Barassie');assert.equal(o.credentials,'omit');return {ok:true,json:async()=>fixture()};}});assert.equal(a.rows.length,73);});
+
+test('verified Ardeer Beach alias only matches Ardeer',()=>{const f=fixture();f.spot=f.data.spot='Ardeer Beach';assert.equal(parseClassicForecast(f,'ardeer').beachId,'ardeer');assert.throws(()=>parseClassicForecast(f,'barassie'));});
