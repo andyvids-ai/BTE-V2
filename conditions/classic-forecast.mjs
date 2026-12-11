@@ -8,7 +8,8 @@ function instant(s){
 export function parseClassicForecast(payload,beachId){
  if(!Object.hasOwn(spots,beachId))throw new Error('Unknown beach');
  const d=payload?.data;
- if(payload?.spot!==spots[beachId]||d?.spot!==spots[beachId]||!Array.isArray(d.hourly))throw new Error('Forecast spot or data mismatch');
+ const acceptedNames=beachId==='ardeer'?['Ardeer','Ardeer Beach']:[spots[beachId]];
+ if(!acceptedNames.includes(payload?.spot)||!acceptedNames.includes(d?.spot)||!Array.isArray(d.hourly))throw new Error('Forecast spot or data mismatch');
  const byTime=new Map();
  for(const h of d.hourly){
   const t=instant(h?.timeUtc);if(t===null||byTime.has(t))throw new Error('Invalid or duplicate forecast timestamp');
