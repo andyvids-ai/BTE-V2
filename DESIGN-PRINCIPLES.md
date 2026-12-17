@@ -1,0 +1,50 @@
+# BTE V2 — Grounding Design Principles
+
+Owner-adopted: 17 December 2026. Status: governing design and engineering charter.
+
+**Classic was the discovery journey. V2 must be the engineering excellence journey.**
+
+This charter is the standing reference for every BTE V2 design, implementation, QA, release and architecture decision, including BoostIQ Mobile and Watch. It is not a request to change BTE Classic. Read it before proposing or making changes; explicitly trace work to the applicable controls and evidence. The owner approves revisions to these principles; do not silently relax a requirement to ship.
+
+## Non-negotiable product direction
+
+- Riding Excellence is the primary purpose. Await validated riding workflows before expanding commercial functionality.
+- One coherent rider journey, one account/profile, one shared BTE-owned intelligence engine across Web, Mobile and Watch. Reuse and audit existing work before rebuilding.
+- Preserve Classic's mature visual identity, coaching philosophy, session intelligence, year/month/session attainment, Mission 20, weather/tide/equipment integration and evidence-led approach.
+- Make every interface deliver useful insight, action or navigation. Lead with WHAT, HOW and WHY, with progressive disclosure of the details.
+- Owners provide strategic direction and meaningful acceptance decisions; engineering takes responsibility for execution, verification, regression prevention and exceptions. DMAIC and LPO governance apply.
+- No regression, unsupported scientific claim, or unverified production release is acceptable. Protect the independent Classic production baseline.
+
+## Decision and release protocol
+
+1. Identify which LL controls apply to a change and record the baseline, intended improvement and affected dependencies.
+2. Prefer shared components/contracts, measurable acceptance criteria and reusable test fixtures.
+3. Implement and test in isolation; verify prior functionality, scientific/data integrity, security, responsiveness and performance.
+4. Record evidence, explicit limitations and any unresolved exceptions in the associated issue/PR. A critical failure is a HOLD.
+5. Release a reproducible, validated artifact with recovery and rollback evidence; verify post-deployment health. Only owner-authorised scope may change.
+6. Revisit this charter at each design review and release gate; propose amendments explicitly when new lessons are learned.
+
+The detailed control register below is the owner-adopted grounding baseline; track implementation and evidence in [issue #9](https://github.com/andyvids-ai/BTE-V2/issues/9) and the [integrated acceptance gate #1](https://github.com/andyvids-ai/BTE-V2/issues/1). A registered control is not evidence that it has been implemented.
+
+## Classic lessons learned — implementation control register
+Purpose: preserve the maturity of Classic while building V2 independently. This is an implementation and acceptance workstream, not a Classic change request. Integrated acceptance gate: #1; related domain gates #2, #6 and #8. Riding Excellence first; commercial expansion follows validated riding workflows.
+
+## Mandatory controls and evidence
+- [ ] LL01 — Baseline preservation: inventory existing V2 and BoostIQ source before redevelopment; version owner-approved requirements, routes, design tokens, component contracts and representative evidence. Use a separate staging environment, data fixtures and isolated credentials; never deploy over Classic. Evidence: build provenance, versioned baseline, architecture decision record and protected regression suite.
+- [ ] LL02 — Design system: one responsive application shell, max-width, spacing grid, typography, contrast, cards, heroes, dropdowns, charts, navigation and mobile patterns. Reuse components instead of per-page CSS overrides; allow documented exceptions only. Evidence: visual snapshots for representative desktop/mobile widths, no unintended overflow/clipping, component accessibility and cross-page consistency checks.
+- [ ] LL03 — Product journey: explain WHAT/HOW/WHY first; optional onboarding into a single rider profile with gear, interests, ability and home locations; separate trip planning from home settings. Present macro-to-micro insight, then detail on demand. Validate Discover → Plan → Prepare → Ride → Capture → Validate → Understand → Improve → Progress; secondary commerce only after riding baseline. Evidence: end-to-end journey tests and usability acceptance scenarios.
+- [ ] LL04 — One shared intelligence engine and contracts: BTE Web, BoostIQ Mobile and BoostIQ Watch share account, versioned API, rider profile, equipment, location, observation and session semantics. Offline recording, retries/idempotent sync, imports, schema migrations and backwards compatibility must be tested. Separate UI from calculations and acquisition adapters; avoid divergent copies of business logic.
+- [ ] LL05 — Coaching visualisation: preserve distinct questions (session quality, why strongest jumps worked, improvement opportunities over time and progress towards target), without redundant pages or duplicated metrics. Use year-first/month/session selectors, comparable target bands and clearly separate current attainment, magnitude of gap, change over time and sample sufficiency. Lower-is-better/range targets and missing data require explicit test cases. Lifetime timeline retains actual chronological age/weight context; never backfill personal history with current values. Evidence: canonical fixture charts, edge cases and screenshot tests; no unsupported trend or causal claims.
+- [ ] LL06 — Scientific/data integrity: immutable raw acquisition and audit trails; distinguish measured/reported/derived/estimated/missing observations. Explicit sources, units, timestamps, device placement, uncertainty, reference frames and model versions. Independently validate board and watch measurements before correction or accuracy claims; preregister held-out acceptance thresholds before model fitting. Implement #6 and #8 without treating a proprietary device as unquestioned ground truth. Evidence: versioned data contracts, paired measurements, leakage checks, held-out results and missingness reports.
+- [ ] LL07 — Conditions intelligence: observation-led coastal weather, documented proxy quality, calibration/held-out validation, local wind geometry and tide prediction provenance; preserve observed vs forecast vs prediction distinctions. Treat missing/stale feeds as unavailable rather than silently guessed or current. Test wind FROM/flow direction, both tacks and stance conventions; reconcile owner-approved geometry in #2 when source records conflict. Evidence: boundary fixtures, freshness alerts and provider-failure simulations.
+- [ ] LL08 — Production reliability/security: secret management outside code/public paths, least privilege, device/account privacy and consent, safe key rotation (validate alternate key, switch, verify, retire old key), no credential logging, documented dependency inventory, scheduler heartbeats and stale-data detection. Test upstream auth/timeout/rate-limit faults, retry/backoff and cache-age indicators. Keep private backups verified and test restoration including external dependencies. No production secrets in issues, source or artifacts.
+- [ ] LL09 — Performance: define measurable page/API budgets with representative data volumes, devices and network profiles before release; measure baseline and candidate p50/p95, database/query counts, payload size and Core Web Vitals where applicable. Cache safely, avoid unnecessary I/O, paginate/lazy-load detail where appropriate; no undocumented regression or data loss as an optimisation shortcut.
+- [ ] LL10 — Discoverability and audience integrity: stable canonical routes/redirects, metadata, crawl/indexability and sitemap assertions; baseline before deployment and compare afterwards. Distinguish requests, navigations, estimated browsers and known bots; do not label estimates as confirmed people. Verify collection freshness and report data gaps. Evidence: SEO smoke suite and analytics definitions/fixtures.
+- [ ] LL11 — Release engineering: reproducible versioned build; CI unit/integration/contract/visual/end-to-end tests; lint, dependency/security checks, backup/restore rehearsal, migration dry run and staged smoke tests. Verify artifact checksums, dependency scope and known limitations before deployment. One consolidated release candidate, reviewable diff and rollback; post-deploy checks and rollback criteria. A failed critical gate = HOLD, never acceptance. No release based solely on syntax or installer exit status.
+- [ ] LL12 — Governance: DMAIC with concrete definitions, baseline evidence, root cause fixes, controlled improvements and ongoing checks. Owner sets direction and approves meaningful decisions; engineering carries routine QA, troubleshooting and delivery. LPO: escalate only risks, access constraints, scope decisions or failed acceptance requiring owner intervention. Keep a decision log, trace requirements to tests, and document unresolved exceptions. No claim of completed implementation without evidence.
+
+## Gate enforcement
+Before feature implementation: LL01–04 baseline/design/contracts and definitions for LL05–10. Before release candidate: applicable automated acceptance evidence for each control, including prior functionality and representative mobile/desktop workflows. Before production: LL08–12 controls and rollback rehearsal, no critical failures, explicit review of any documented exception. No automatic change to Classic, no live deployment authorised by this issue.
+
+## Definition of done
+Each control mapped to a named artifact, test or CI job, acceptance result and accountable workstream. Link implementation issues/PRs back here and #1. Existing source, availability, signed-off metrics and device evidence must be verified; controls are requirements, not claims of current implementation.
